@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link th:href="@{/css/vacunacion.css}" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${vacuna.id != null} ? #{vacuna.titulo.editar} : #{vacuna.titulo.nueva} + ' | SENA CIMM'">Vacuna</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --baby: #A7C7E7; --cerulean: #8EB1D1; --midnight: #1C2B48;
+      --navy: #253a5c; --sky: #D6EAFA; --mist: #EBF4FC;
+      --white: #FFFFFF; --off: #F7FAFD; --text: #1e293b; --muted: #64748b;
+      --border: rgba(142,177,209,.18);
+      --glass-bg: rgba(255,255,255,0.55); --glass-bg2: rgba(255,255,255,0.35);
+      --shadow: 0 8px 32px rgba(28,43,72,.09); --shadow-sm: 0 2px 8px rgba(28,43,72,.06);
+      --glow: 0 0 28px rgba(167,199,231,.45);
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+      --expired-bg: rgba(239,68,68,0.1); --expired-text: #ef4444;
+      --available-bg: rgba(16,185,129,0.1); --available-text: #10b981;
+    }
+    html[data-theme="dark"] {
+      --baby: #2c4b6e; --cerulean: #1e6f9f; --midnight: #e2e8f0;
+      --navy: #0f2b3d; --sky: #1e3a5f; --mist: #1a2c3e;
+      --white: #1e293b; --off: #0f172a; --text: #f1f5f9; --muted: #94a3b8;
+      --border: rgba(56, 189, 248, 0.2);
+      --glass-bg: rgba(15, 23, 42, 0.55); --glass-bg2: rgba(15, 23, 42, 0.35);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.3); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+      --glow: 0 0 28px rgba(56, 189, 248, 0.3);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off); color: var(--text); min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(167,199,231,.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(142,177,209,.18) 0%, transparent 45%);
+    }
+    .page-wrap { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; padding: 32px; overflow-y: auto; }
+
+    /* ===== HEADER ===== */
+    .page-header { margin-bottom: 32px; animation: fadeDown 0.6s ease; }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 16px;
+    }
+    .header-title h2 {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+      color: var(--midnight); margin-bottom: 4px; letter-spacing: -0.5px;
+    }
+    .header-title p { color: var(--muted); font-size: 0.9rem; }
+    .btn-glass {
+      padding: 12px 24px; border-radius: 14px; font-weight: 600;
+      border: 1.5px solid var(--border); background: var(--glass-bg2);
+      backdrop-filter: blur(12px); color: var(--midnight);
+      cursor: pointer; transition: all 0.3s; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm);
+    }
+    .btn-glass:hover {
+      transform: translateY(-2px); box-shadow: var(--glow);
+      background: linear-gradient(135deg, var(--cerulean), var(--baby));
+      border-color: transparent; color: var(--midnight);
+    }
+    .btn-primary-glass {
+      padding: 12px 28px; border-radius: 14px; font-weight: 700;
+      background: linear-gradient(135deg, var(--cerulean), var(--baby));
+      border: none; color: var(--midnight); cursor: pointer;
+      transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(142,177,209,0.3);
+    }
+    .btn-primary-glass:hover {
+      transform: translateY(-2px); box-shadow: var(--glow), var(--shadow);
+    }
+    .btn-secondary-glass {
+      padding: 12px 24px; border-radius: 14px; font-weight: 600;
+      background: var(--mist); border: 1.5px solid var(--border);
+      color: var(--midnight); cursor: pointer; transition: all 0.3s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary-glass:hover { background: var(--border); transform: translateY(-2px); }
+
+    /* ===== FORM CARD ===== */
+    .form-card {
+      background: var(--glass-bg); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 32px; box-shadow: var(--shadow);
+      animation: fadeUp 0.6s ease; max-width: 650px; margin: 0 auto;
+    }
+    .form-header {
+      text-align: center; margin-bottom: 32px; padding-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+    }
+    .form-icon {
+      width: 80px; height: 80px; margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--cerulean), var(--baby));
+      border-radius: 24px; display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: white; box-shadow: 0 8px 24px rgba(142,177,209,0.4);
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .form-title {
+      font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+      color: var(--midnight); margin-bottom: 8px;
+    }
+    .form-subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    /* ===== INPUT FIELDS ===== */
+    .form-group { margin-bottom: 20px; position: relative; }
+    .form-label {
+      display: block; font-weight: 600; color: var(--midnight);
+      margin-bottom: 8px; font-size: 0.9rem;
+    }
+    .form-label .required { color: var(--danger); margin-left: 2px; }
+    .form-input {
+      width: 100%; padding: 14px 18px; border: 2px solid var(--border);
+      border-radius: 14px; background: var(--white); font-family: inherit;
+      font-size: 1rem; color: var(--text); transition: all 0.3s;
+    }
+    .form-input:focus {
+      outline: none; border-color: var(--cerulean);
+      box-shadow: 0 0 0 4px rgba(142,177,209,0.15); background: var(--off);
+    }
+    .form-input::placeholder { color: var(--muted); }
+    .form-input.error { border-color: var(--danger); animation: shake 0.4s ease; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .form-input.success { border-color: var(--success); }
+    .form-hint {
+      font-size: 0.8rem; color: var(--muted); margin-top: 6px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .form-error {
+      font-size: 0.8rem; color: var(--danger); margin-top: 6px;
+      display: none; align-items: center; gap: 4px;
+    }
+    .form-error.show { display: flex; }
+
+    /* Input con icono */
+    .input-with-icon { position: relative; }
+    .input-with-icon i {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      color: var(--cerulean); font-size: 1rem; pointer-events: none;
+    }
+    .input-with-icon .form-input { padding-left: 48px; }
+
+    /* Validation check */
+    .validation-check {
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      font-size: 1.2rem; opacity: 0; transition: opacity 0.3s;
+    }
+    .validation-check.show { opacity: 1; }
+    .validation-check.valid { color: var(--success); }
+    .validation-check.invalid { color: var(--danger); }
+
+    /* Row de campos */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+    /* Expiration preview */
+    .expiration-preview {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 20px; margin-top: 12px;
+      font-weight: 600; font-size: 0.9rem; display: none;
+    }
+    .expiration-preview.ok { background: var(--available-bg); color: var(--available-text); }
+    .expiration-preview.soon { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .expiration-preview.expired { background: var(--expired-bg); color: var(--expired-text); }
+
+    /* Lote badge preview */
+    .lote-preview {
+      background: rgba(142,177,209,0.15); color: var(--midnight);
+      font-family: monospace; font-weight: 700; padding: 6px 14px;
+      border-radius: 10px; margin-top: 8px; display: none;
+    }
+    .lote-preview.show { display: inline-block; animation: slideIn 0.3s ease; }
+
+    /* Form actions */
+    .form-actions {
+      display: flex; gap: 12px; justify-content: center;
+      margin-top: 32px; padding-top: 24px; border-top: 2px solid var(--border);
+    }
+
+    /* Toast & Loading */
+    .toast-container {
+      position: fixed; top: 24px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .toast-custom {
+      background: var(--white); border-left: 4px solid var(--success);
+      border-radius: 12px; padding: 16px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      display: flex; align-items: center; gap: 12px;
+      animation: slideInRight 0.4s ease; min-width: 300px;
+    }
+    .toast-custom.error { border-left-color: var(--danger); }
+    .toast-custom.warning { border-left-color: var(--warning); }
+    .toast-icon { font-size: 1.5rem; }
+    .toast-custom.success .toast-icon { color: var(--success); }
+    .toast-custom.error .toast-icon { color: var(--danger); }
+    .toast-custom.warning .toast-icon { color: var(--warning); }
+    .toast-content h4 { font-weight: 700; margin-bottom: 2px; font-size: 0.95rem; }
+    .toast-content p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+    .loading-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.9); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .loading-overlay.active { display: flex; }
+    .loader {
+      width: 60px; height: 60px; border: 4px solid rgba(142,177,209,0.2);
+      border-top-color: var(--cerulean); border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      .main-content { padding: 16px; }
+      .header-top { flex-direction: column; align-items: flex-start; }
+      .btn-primary-glass, .btn-secondary-glass { width: 100%; justify-content: center; }
+      .form-card { padding: 24px; margin: 0 8px; }
+      .form-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <!-- Sidebar -->
+  <div th:replace="~{fragments/navbar :: nav}"></div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-top">
+        <div class="header-title">
+          <h2 th:text="${vacuna.id != null} ? #{vacuna.titulo.editar} : #{vacuna.titulo.nueva}">
+            Nueva Vacuna
+          </h2>
+          <p th:text="#{app.subtitulo}">SENA CIMM - Registro de vacunas en inventario</p>
+        </div>
+        <a th:href="@{/vacunas}" class="btn-glass">
+          <i class="fas fa-arrow-left"></i>
+          <span th:text="#{btn.volver}">Volver</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+      
+      <div class="form-header">
+        <div class="form-icon">
+          <i class="fas fa-syringe"></i>
+        </div>
+        <h1 class="form-title" th:text="${vacuna.id != null} ? #{vacuna.titulo.editar} : #{vacuna.titulo.nueva}">
+          Nueva Vacuna
+        </h1>
+        <p class="form-subtitle" th:text="#{vacuna.formulario.instrucciones}">
+          Complete los campos para registrar una nueva vacuna en el sistema
+        </p>
+      </div>
+
+      <!-- Formulario -->
+      <form th:action="${vacuna.id != null} ? @{/vacunas/{id}(id=${vacuna.id})} : @{/vacunas}"
+            th:object="${vacuna}" method="post" id="vacunaForm" novalidate>
+        
+        <input type="hidden" th:if="${vacuna.id != null}" th:field="*{id}">
+
+        <!-- Nombre -->
+        <div class="form-group">
+          <label class="form-label" for="nombre">
+            <span th:text="#{vacuna.nombre}">Nombre de la Vacuna</span><span class="required">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="fas fa-tag"></i>
+            <input type="text" id="nombre" th:field="*{nombre}" class="form-input"
+                   th:placeholder="#{vacuna.nombre.placeholder}" placeholder="Ej: Pfizer COVID-19, Influenza H1N1..."
+                   required maxlength="100" autocomplete="off">
+            <i class="fas fa-check-circle validation-check" id="nombreCheck"></i>
+          </div>
+          <div class="form-hint"><i class="fas fa-info-circle"></i> <span th:text="#{vacuna.nombre.ayuda}">Nombre comercial o genérico de la vacuna</span></div>
+          <div class="form-error" id="nombreError"><i class="fas fa-exclamation-circle"></i> <span th:text="#{vacuna.nombre.error}">Nombre requerido</span></div>
+        </div>
+
+        <!-- Lote -->
+        <div class="form-group">
+          <label class="form-label" for="lote">
+            <span th:text="#{vacuna.lote}">Número de Lote</span><span class="required">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="fas fa-barcode"></i>
+            <input type="text" id="lote" th:field="*{lote}" class="form-input"
+                   th:placeholder="#{vacuna.lote.placeholder}" placeholder="Ej: LOT-2024-ABC123"
+                   required maxlength="50" pattern="^[A-Za-z0-9\-_.]+$" autocomplete="off">
+            <i class="fas fa-check-circle validation-check" id="loteCheck"></i>
+          </div>
+          <div class="form-hint"><i class="fas fa-info-circle"></i> <span th:text="#{vacuna.lote.ayuda}">Código único del lote (letras, números, guiones)</span></div>
+          <div class="form-error" id="loteError"><i class="fas fa-exclamation-circle"></i> <span th:text="#{vacuna.lote.error}">Lote inválido</span></div>
+          <!-- Preview del lote -->
+          <div class="lote-preview" id="lotePreview"></div>
+        </div>
+
+        <!-- Laboratorio -->
+        <div class="form-group">
+          <label class="form-label" for="laboratorio">
+            <span th:text="#{vacuna.laboratorio}">Laboratorio Fabricante</span><span class="required">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="fas fa-flask"></i>
+            <input type="text" id="laboratorio" th:field="*{laboratorio}" class="form-input"
+                   th:placeholder="#{vacuna.laboratorio.placeholder}" placeholder="Ej: Pfizer Inc., Moderna, Sinovac..."
+                   required maxlength="100" autocomplete="organization">
+            <i class="fas fa-check-circle validation-check" id="laboratorioCheck"></i>
+          </div>
+          <div class="form-hint"><i class="fas fa-info-circle"></i> <span th:text="#{vacuna.laboratorio.ayuda}">Empresa fabricante de la vacuna</span></div>
+          <div class="form-error" id="laboratorioError"><i class="fas fa-exclamation-circle"></i> <span th:text="#{vacuna.laboratorio.error}">Laboratorio requerido</span></div>
+        </div>
+
+        <!-- Fecha de Vencimiento -->
+        <div class="form-group">
+          <label class="form-label" for="fechaVencimiento">
+            <span th:text="#{vacuna.vencimiento}">Fecha de Vencimiento</span><span class="required">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="fas fa-calendar-alt"></i>
+            <input type="date" id="fechaVencimiento" th:field="*{fechaVencimiento}" class="form-input"
+                   required th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+            <i class="fas fa-check-circle validation-check" id="fechaCheck"></i>
+          </div>
+          <div class="form-hint"><i class="fas fa-info-circle"></i> <span th:text="#{vacuna.fecha.ayuda}">La vacuna no puede tener fecha pasada</span></div>
+          <div class="form-error" id="fechaError"><i class="fas fa-exclamation-circle"></i> <span th:text="#{vacuna.fecha.error}">Fecha inválida o vencida</span></div>
+          <!-- Preview de estado de vencimiento -->
+          <div class="expiration-preview" id="expirationPreview">
+            <i class="fas fa-clock"></i>
+            <span id="expirationText"></span>
+          </div>
+        </div>
+
+        <!-- Preview de Resumen -->
+        <div class="form-group" style="background: var(--mist); padding: 16px; border-radius: 12px; margin-top: 28px;">
+          <label class="form-label" style="margin-bottom: 8px;">
+            <i class="fas fa-eye me-2"></i>
+            <span th:text="#{vacuna.resumen.preview}">Resumen de Vacuna (Preview)</span>
+          </label>
+          <div style="font-size: 0.95rem; color: var(--text); line-height: 1.8;">
+            <div><strong th:text="#{vacuna.nombre}">Nombre:</strong> <span id="previewNombre">--</span></div>
+            <div><strong th:text="#{vacuna.lote}">Lote:</strong> <span id="previewLote" style="font-family: monospace; font-weight: 700;">--</span></div>
+            <div><strong th:text="#{vacuna.laboratorio}">Laboratorio:</strong> <span id="previewLaboratorio">--</span></div>
+            <div><strong th:text="#{vacuna.vencimiento}">Vence:</strong> <span id="previewVence">--</span></div>
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="form-actions">
+          <a th:href="@{/vacunas}" class="btn-secondary-glass">
+            <i class="fas fa-times"></i>
+            <span th:text="#{btn.cancelar}">Cancelar</span>
+          </a>
+          <button type="submit" class="btn-primary-glass" id="submitBtn">
+            <i class="fas fa-save"></i>
+            <span th:text="${vacuna.id != null} ? #{btn.actualizar} : #{btn.guardar}">Guardar</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-sena" style="margin-top: 32px; text-align: center; padding: 20px; color: var(--muted); font-size: 0.85rem;">
+      <span th:text="#{app.footer}">Sistema de Vacunación · SENA CIMM · ADSO 2026</span>
+    </footer>
+
+  </main>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay"><div class="loader"></div></div>
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Traducciones para JavaScript -->
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const i18n = {
+    // Validación
+    camposInvalidos: /*[[#{vacuna.toast.camposInvalidos}]]*/ 'Campos inválidos',
+    corrigeErrores: /*[[#{vacuna.toast.corrigeErrores}]]*/ 'Por favor corrige los errores antes de continuar',
+    // Toast mensajes
+    vacunaRegistrada: /*[[#{vacuna.toast.vacunaRegistrada}]]*/ 'Vacuna registrada',
+    guardadaInventario: /*[[#{vacuna.toast.guardadaInventario}]]*/ 'La vacuna ha sido guardada en el inventario',
+    vacunaActualizada: /*[[#{vacuna.toast.vacunaActualizada}]]*/ 'Vacuna actualizada',
+    cambiosGuardados: /*[[#{vacuna.toast.cambiosGuardados}]]*/ 'Los cambios han sido guardados',
+    // Preview de lote
+    lotePreview: /*[[#{vacuna.lote.preview}]]*/ '📦',
+    // Fecha vencimiento
+    vencida: /*[[#{vacuna.expiration.vencida}]]*/ '⚠️ VENCIDA',
+    venceEn: /*[[#{vacuna.expiration.venceEn}]]*/ '⚠️ Vence en',
+    dias: /*[[#{vacuna.expiration.dias}]]*/ 'días',
+    validaPor: /*[[#{vacuna.expiration.validaPor}]]*/ '✅ Válida por',
+    diasRestantes: /*[[#{vacuna.expiration.diasRestantes}]]*/ 'días'
+  };
+  /*]]>*/
+</script>
+
+<script>
+  // ===== VARIABLES =====
+  const form = document.getElementById('vacunaForm');
+  const inputs = {
+    nombre: document.getElementById('nombre'),
+    lote: document.getElementById('lote'),
+    laboratorio: document.getElementById('laboratorio'),
+    fechaVencimiento: document.getElementById('fechaVencimiento')
+  };
+
+  // ===== INICIALIZACIÓN =====
+  document.addEventListener('DOMContentLoaded', function() {
+    setupValidation();
+    setupRealtimePreview();
+    setupExpirationCalculator();
+    setupFormSubmit();
+    
+    if ('[[${vacuna.id}]]' !== 'null') {
+      setTimeout(() => {
+        Object.values(inputs).forEach(input => {
+          if (input && input.value) validateField(input);
+        });
+        updateSummaryPreview();
+        calculateExpiration();
+      }, 100);
+    }
+  });
+
+  // ===== VALIDACIÓN EN TIEMPO REAL =====
+  function setupValidation() {
+    Object.entries(inputs).forEach(([key, input]) => {
+      if (!input) return;
+      input.addEventListener('blur', () => validateField(input));
+      let timeout;
+      input.addEventListener('input', () => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => validateField(input), 300);
+        if (key === 'nombre' || key === 'lote' || key === 'laboratorio') updateSummaryPreview();
+        if (key === 'lote') updateLotePreview();
+      });
+    });
+  }
+
+  function validateField(input) {
+    if (!input) return true;
+    const value = input.value.trim();
+    const pattern = input.pattern ? new RegExp(input.pattern) : null;
+    const checkIcon = document.getElementById(input.id + 'Check');
+    const errorDiv = document.getElementById(input.id + 'Error');
+    
+    let isValid = true;
+    if (input.required && !value) isValid = false;
+    if (isValid && pattern && value && !pattern.test(value)) isValid = false;
+    
+    if (input.id === 'fechaVencimiento' && isValid && value) {
+      const hoy = new Date();
+      hoy.setHours(0,0,0,0);
+      const fecha = new Date(value);
+      if (fecha < hoy) isValid = false;
+    }
+    
+    if (checkIcon) {
+      checkIcon.classList.toggle('show', value.length > 0);
+      checkIcon.classList.toggle('valid', isValid && value.length > 0);
+      checkIcon.classList.toggle('invalid', !isValid && value.length > 0);
+    }
+    if (errorDiv) errorDiv.classList.toggle('show', !isValid && value.length > 0);
+    input.classList.toggle('error', !isValid && value.length > 0);
+    input.classList.toggle('success', isValid && value.length > 0);
+    
+    return isValid;
+  }
+
+  // ===== PREVIEW DE LOTE =====
+  function updateLotePreview() {
+    const lote = inputs.lote?.value.trim() || '';
+    const preview = document.getElementById('lotePreview');
+    if (lote.length >= 3) {
+      preview.textContent = `${i18n.lotePreview} ${lote.toUpperCase()}`;
+      preview.classList.add('show');
+    } else {
+      preview.classList.remove('show');
+    }
+  }
+
+  // ===== CALCULAR VENCIMIENTO =====
+  function setupExpirationCalculator() {
+    inputs.fechaVencimiento?.addEventListener('change', calculateExpiration);
+  }
+
+  function calculateExpiration() {
+    const fecha = inputs.fechaVencimiento?.value;
+    if (!fecha) return;
+    
+    const vencimiento = new Date(fecha);
+    const hoy = new Date();
+    hoy.setHours(0,0,0,0);
+    
+    const diffTime = vencimiento - hoy;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    const preview = document.getElementById('expirationPreview');
+    
+    if (diffDays < 0) {
+      preview.className = 'expiration-preview expired';
+      preview.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>${i18n.vencida}</span>`;
+    } else if (diffDays <= 30) {
+      preview.className = 'expiration-preview soon';
+      preview.innerHTML = `<i class="fas fa-clock"></i><span>${i18n.venceEn} ${diffDays} ${i18n.dias}</span>`;
+    } else {
+      preview.className = 'expiration-preview ok';
+      preview.innerHTML = `<i class="fas fa-check-circle"></i><span>${i18n.validaPor} ${diffDays} ${i18n.diasRestantes}</span>`;
+    }
+    preview.style.display = 'inline-flex';
+  }
+
+  // ===== PREVIEW DE RESUMEN =====
+  function setupRealtimePreview() {
+    ['nombre', 'lote', 'laboratorio', 'fechaVencimiento'].forEach(field => {
+      inputs[field]?.addEventListener('input', updateSummaryPreview);
+    });
+    inputs.fechaVencimiento?.addEventListener('change', updateSummaryPreview);
+  }
+
+  function updateSummaryPreview() {
+    document.getElementById('previewNombre').textContent = inputs.nombre?.value.trim() || '--';
+    document.getElementById('previewLote').textContent = inputs.lote?.value.trim().toUpperCase() || '--';
+    document.getElementById('previewLaboratorio').textContent = inputs.laboratorio?.value.trim() || '--';
+    
+    const fecha = inputs.fechaVencimiento?.value;
+    if (fecha) {
+      const d = new Date(fecha);
+      document.getElementById('previewVence').textContent = d.toLocaleDateString('es-ES', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+    } else {
+      document.getElementById('previewVence').textContent = '--';
+    }
+  }
+
+  // ===== SUBMIT DEL FORMULARIO =====
+  function setupFormSubmit() {
+    form?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      let allValid = true;
+      Object.values(inputs).forEach(input => {
+        if (input && !validateField(input)) allValid = false;
+      });
+      
+      if (!allValid) {
+        showToast('error', i18n.camposInvalidos, i18n.corrigeErrores);
+        return;
+      }
+      
+      showLoading();
+      
+      setTimeout(() => {
+        hideLoading();
+        const isNew = '[[${vacuna.id}]]' === 'null';
+        showToast('success', 
+                  isNew ? i18n.vacunaRegistrada : i18n.vacunaActualizada, 
+                  isNew ? i18n.guardadaInventario : i18n.cambiosGuardados);
+        setTimeout(() => form.submit(), 1500);
+      }, 800);
+    });
+  }
+
+  // ===== TOAST =====
+  function showToast(type, title, message) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast-custom ${type}`;
+    const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle' };
+    toast.innerHTML = `<i class="fas ${icons[type]} toast-icon"></i><div class="toast-content"><h4>${title}</h4><p>${message}</p></div>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'slideInRight 0.4s ease reverse';
+      setTimeout(() => toast.remove(), 400);
+    }, 4000);
+  }
+
+  // ===== LOADING =====
+  function showLoading() {
+    document.getElementById('loadingOverlay').classList.add('active');
+    document.getElementById('submitBtn').disabled = true;
+  }
+  function hideLoading() {
+    document.getElementById('loadingOverlay').classList.remove('active');
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  // ===== ATAJOS DE TECLADO =====
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') window.location.href = '/vacunas';
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      form?.requestSubmit();
+    }
+  });
+</script>
+
+</body>
+</html>

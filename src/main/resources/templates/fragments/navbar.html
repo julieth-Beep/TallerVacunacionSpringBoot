@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="nav" class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-ico">
+      <i class="fas fa-syringe"></i>
+    </div>
+    <div class="sidebar-brand-text">
+      <strong>Vacunación<span class="sena">SENA</span></strong>
+      <span>CIMM · ADSO</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label" th:text="#{sidebar.principal}">PRINCIPAL</div>
+    <a th:href="@{/}" class="nav-link" data-path="/">
+      <i class="fas fa-tachometer-alt"></i> <span th:text="#{nav.dashboard}">Dashboard</span>
+    </a>
+    <div class="sidebar-section-label" th:text="#{sidebar.gestion}">GESTIÓN</div>
+    <a th:href="@{/pacientes}" class="nav-link" data-path="/pacientes">
+      <i class="fas fa-users"></i> <span th:text="#{nav.pacientes}">Pacientes</span>
+    </a>
+    <a th:href="@{/vacunas}" class="nav-link" data-path="/vacunas">
+      <i class="fas fa-syringe"></i> <span th:text="#{nav.vacunas}">Vacunas</span>
+    </a>
+    <a th:href="@{/usuarios}" class="nav-link" data-path="/usuarios">
+      <i class="fas fa-user-md"></i> <span th:text="#{nav.usuarios}">Usuarios</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <!-- Selector de idioma (sin modo oscuro) -->
+    <div class="option-group">
+      <div class="option-label"><i class="fas fa-globe"></i> <span th:text="#{sidebar.idioma}">Idioma</span></div>
+      <div class="lang-buttons">
+        <a href="?lang=es" class="glass-btn lang-btn" data-lang="es">ES</a>
+        <a href="?lang=en" class="glass-btn lang-btn" data-lang="en">EN</a>
+      </div>
+    </div>
+
+    <!-- Botón cerrar sesión -->
+    <form th:action="@{/logout}" method="post">
+    <button type="submit" class="glass-btn logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Cerrar sesión</span>
+    </button>
+    </form>
+  </div>
+</aside>
+
+<script>
+  // Solo funcionalidad de idioma activo (sin modo oscuro)
+  (function() {
+    // Enlace activo
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+      if (link.getAttribute('href') === window.location.pathname) link.classList.add('active');
+    });
+    // Idioma activo: marcar botón según el lang del html
+    const lang = document.documentElement.lang || 'es';
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      if (btn.dataset.lang === lang) btn.classList.add('active-lang');
+    });
+  })();
+</script>
+</body>
+</html>
